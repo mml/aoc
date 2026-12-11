@@ -4,3 +4,6 @@
 [submodule "input"]
 	path = input
 	url = git@github.com:mml/aoc-input.git
+[submodule "support/trs2"]
+	path = support/trs2
+	url = https://github.com/TheReasonedSchemer2ndEd/CodeFromTheReasonedSchemer2ndEd.git
