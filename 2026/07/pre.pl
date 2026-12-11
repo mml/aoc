@@ -1,6 +1,9 @@
-#!/usr/bin/perl
+#!/usr/bin/perl -s
 
 use v5.36;
+
+our $target ||= 'shovel';
+our $TARGET = uc $target;
 
 print <<EOT;
 #!/usr/bin/env racket
@@ -17,10 +20,10 @@ print <<EOT;
 
 (define (try-eval k)
   (unless (hash-has-key? env k)
-    (error 'k "not found"))
+    (error k "not found"))
   (let loop ([thunks (hash-ref env k)])
     (cond
-      [(null? thunks) (error 'k "no alternatives")]
+      [(null? thunks) (error k "no alternatives")]
       [(null? (cdr thunks)) ((car thunks))]
       [else
         (with-handlers
@@ -47,7 +50,7 @@ while (<>) {
   die $_;
 }
 
-print <<EOT;
-(let ([shovel (try-eval 'SHOVEL)])
-  (printf "~a,~a~n" (real-part shovel) (imag-part shovel)))
+print <<"EOT";
+(let ([$target (try-eval '$TARGET)])
+  (printf "~a,~a~n" (real-part $target) (imag-part $target)))
 EOT
