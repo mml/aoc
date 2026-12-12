@@ -6,7 +6,18 @@ test1: test1.rkt
 run1: puz1.rkt
 	./$<
 
-run2: puz2.rkt
+test2.rkt: pre2.pl test.txt
+	./$+ > $@
+	chmod +x $@
+
+input2.rkt: pre2.pl input.txt
+	./$+ > $@
+	chmod +x $@
+
+test2: test2.rkt
+	./$<
+
+run2: input2.rkt
 	./$<
 
 test1.rkt: test.txt $(PRE)
