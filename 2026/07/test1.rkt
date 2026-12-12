@@ -12,10 +12,10 @@
 
 (define (try-eval k)
   (unless (hash-has-key? env k)
-    (error 'k "not found"))
+    (error k "not found"))
   (let loop ([thunks (hash-ref env k)])
     (cond
-      [(null? thunks) (error 'k "no alternatives")]
+      [(null? thunks) (error k "no alternatives")]
       [(null? (cdr thunks)) ((car thunks))]
       [else
         (with-handlers
