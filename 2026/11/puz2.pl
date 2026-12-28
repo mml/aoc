@@ -1,18 +1,30 @@
-#!/usr/bin/perl
-
+#!/usr/bin/perl -s
 use v5.36;
+our($e,$enumerate, $h,$help, $v,$verbose);
+=head1 SYNOPSIS
+
+puz2.pl [-h | -help] [-v | -verbose] [-e | -enumerate] number [I<program file>]
+
+=head1 DESCRIPTION
+
+This code uses an inversion list to keep track of a growing, disjoint set
+of input values that could produce I<number> as the output of the program
+stored in I<program file>, or read from C<stdin> if not given.
+
+=cut
+
+use Pod::Usage;
+
+$help ||= $h;
+$verbose ||= $v;
+$enumerate ||= $e;
+pod2usage(0) if $help;
 
 $| = 1;
 
-my $acc = shift;
-my @cmds;
-
-while (<>) {
-  chomp;
-  push @cmds, $_;
+sub infof(@args) {
+  printf(@args) if $verbose;
 }
-
-@cmds = reverse @cmds;
 
 sub Shift($s, $k) { [map $_+$k, @$s] }
 sub MinusFrom($s, $k) {
@@ -113,6 +125,7 @@ sub Show($s) {
 }
 
 sub Count($s) {
+  if (-1 == $#$s) { return 0 }
   if ($s->[0] eq "-inf") { return "inf" }
   my $n = 0;
   for (my $i = 0; $i <= $#$s; $i++) {
@@ -123,6 +136,42 @@ sub Count($s) {
   }
   return $n;
 }
+
+sub Enumerate($s) {
+  my @r;
+
+  return '' if -1 == $#$s;
+  my $i = 0;
+  if ($s->[0] eq '-inf') {
+    push @r, $#$s > 0 ? "[-inf,$s->[1])" : "[-inf,inf)";
+    $i += 2;
+  }
+
+  for (my $i = 0; $i <= $#$s; $i++) {
+    my $start = $s->[$i];
+    my $j = ++$i;
+    if ($j > $#$s) {
+      push @r, "[$start,inf]";
+      last;
+    }
+    for (my $n = $start; $n < $s->[$j]; ++$n) {
+      push @r, $n;
+    }
+  }
+
+  return @r;
+}
+
+my $acc = shift or pod2usage(64);
+pod2usage(64) unless $acc =~ /^-?\d+$/;
+my @cmds;
+
+while (<>) {
+  chomp;
+  push @cmds, $_;
+}
+
+@cmds = reverse @cmds;
 
 my @inv = @{EQ($acc)};
 foreach (@cmds) {
@@ -151,7 +200,11 @@ foreach (@cmds) {
     @inv = @$effected;
   }
 
-  printf "%-60.60s %d\n", $_, Count(\@inv);
+  infof("%-60.60s %d\n", $_, Count(\@inv));
   exit 1 unless @inv;
+}
+if ($enumerate) {
+  my @nums = Enumerate(\@inv);
+  print "@nums\n";
 }
 print Count(\@inv), "\n";
